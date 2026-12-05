@@ -375,8 +375,10 @@ def prop_cards(cfg: dict, out_dir: Path) -> list[Path]:
     box_w, box_y = 640, 520
     d.rounded_rectangle([(W - box_w) // 2, box_y, (W + box_w) // 2, box_y + 150], radius=26,
                         outline=C["gold"], width=4)
-    rtl(d, (W // 2, box_y + 22), "کد اختصاصی آرنا", font(28), C["muted"], anchor="ma")
-    rtl(d, (W // 2, box_y + 66), code, font(52, "Black"), C["text"], anchor="ma")
+    rtl(d, (W // 2, box_y + 22), "کد معرف هنگام ثبت‌نام", font(28), C["muted"], anchor="ma")
+    # Latin-digit font: the code must be typed exactly as shown, with ASCII digits
+    code_font = ImageFont.truetype(str(FONT_DIR / "Vazirmatn-Latin-Black.ttf"), 52)
+    rtl(d, (W // 2, box_y + 66), code, code_font, C["text"], anchor="ma")
     paragraph(d, right, 760,
               f"یادآوری: حدود {fail}٪ شرکت‌کننده‌ها قبول نمی‌شوند. تخفیف، ریسکتان را "
               "کمتر می‌کند، اما جای سیستمِ تست‌شده را نمی‌گیرد.",
