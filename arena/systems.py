@@ -58,21 +58,22 @@ class Verdict:
         return self.status not in ("stage1", "rejected_stage1")
 
 
-def _check_backtest(bt: dict, c: dict) -> list[str]:
-    fails = []
+def _check_backtest(bt: dict, c: dict) -> tuple[list[str], list[str]]:
+    """(not enough data yet, performance failures)"""
+    short, fails = [], []
     trades = bt.get("total_trades")
     if trades is not None and trades < c["min_trades"]:
-        fails.append(f"تعداد معاملات {trades} (حداقل {c['min_trades']})")
+        short.append(f"تعداد معاملات {trades} است؛ برای قضاوت حداقل {c['min_trades']} لازم است")
     years = bt.get("years")
     if years is not None and years < c["min_years"]:
-        fails.append(f"دوره‌ی تست {years} سال (حداقل {c['min_years']})")
+        short.append(f"دوره‌ی بک‌تست {years:g} سال است؛ حداقل {c['min_years']} سال لازم است")
     pf = bt.get("profit_factor")
     if pf is not None and pf < c["min_profit_factor"]:
         fails.append(f"پرافیت فاکتور {pf:g} (حداقل {c['min_profit_factor']:g})")
     dd = bt.get("max_drawdown_pct")
     if dd is not None and dd > c["max_drawdown_pct"]:
         fails.append(f"افت سرمایه {dd:g}٪ (حداکثر {c['max_drawdown_pct']:g}٪)")
-    return fails
+    return short, fails
 
 
 def evaluate(system: dict, criteria: dict) -> Verdict:
@@ -87,9 +88,11 @@ def evaluate(system: dict, criteria: dict) -> Verdict:
     bt = tests.get("backtest")
     if not bt or bt.get("profit_factor") is None:
         return Verdict("stage2")
-    fails = _check_backtest(bt, criteria)
+    short, fails = _check_backtest(bt, criteria)
     if fails:
         return Verdict("rejected_stage2", reasons=fails)
+    if short:
+        return Verdict("stage2", warnings=short)
 
     warnings = []
     oos = tests.get("out_of_sample")

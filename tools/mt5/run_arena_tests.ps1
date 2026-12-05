@@ -18,7 +18,7 @@ param(
     [string] $BacktestFrom = "2022.01.01",
     [string] $BacktestTo = "2024.12.31",
     [string] $OosFrom = "2025.01.01",
-    [string] $OosTo = "2025.11.30",
+    [string] $OosTo = "2026.11.30",
     [int]    $Deposit = 10000,
     [string] $Currency = "USD",
     [string] $Leverage = "1:100",

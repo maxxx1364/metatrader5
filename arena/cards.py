@@ -88,8 +88,12 @@ def _footer(d, text="نتایج گذشته تضمین سود آینده نیست
 
 
 def _stamp(img: Image.Image, label: str, color, center, angle=-12):
-    f = font(54, "Black")
     tmp = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+    size = 54
+    f = font(size, "Black")
+    while text_w(tmp, label, f) > 300 and size > 30:
+        size -= 2
+        f = font(size, "Black")
     tw = int(text_w(tmp, label, f))
     w, h = tw + 80, 120
     layer = Image.new("RGBA", (w + 20, h + 20), (0, 0, 0, 0))
@@ -156,7 +160,7 @@ def system_card(entry: Entry, cfg: dict, out: Path) -> Path:
     meta = "  •  ".join(x for x in (s.get("symbol"), s.get("timeframe"), s.get("source")) if x)
     if meta:
         rtl(d, (right, y + 6), meta, font(28), C["muted"])
-    _stamp(img, v.label, C[v.color], (235, 285))
+    _stamp(img, v.short, C[v.color], (235, 285))
 
     # stage pills
     y = 430

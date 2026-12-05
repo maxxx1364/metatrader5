@@ -29,6 +29,18 @@ class ReportTest(unittest.TestCase):
         self.assertEqual(m["years"], 3.0)
 
 
+class PersianReportTest(unittest.TestCase):
+    def test_parses_persian_terminal_report(self):
+        m = parse_report(FIXTURE.with_name("mt5_report_persian.html"))
+        self.assertEqual(m["profit_factor"], 1.75)
+        self.assertEqual(m["total_trades"], 1204)
+        self.assertEqual(m["initial_deposit"], 3000.0)
+        self.assertEqual(m["net_profit_pct"], 50.0)
+        self.assertEqual(m["max_drawdown_pct"], 12.5)
+        self.assertEqual(m["win_rate_pct"], 41.53)
+        self.assertEqual(m["history_quality"], "99% تیکتهای واقعی")
+
+
 class EvaluateTest(unittest.TestCase):
     def test_stage1_pending_and_rejected(self):
         s = system()
@@ -65,6 +77,14 @@ class EvaluateTest(unittest.TestCase):
         approved["id"], better_bt_only["id"] = "a", "b"
         entries = rank([better_bt_only, approved], CRIT)
         self.assertEqual([e.id for e in entries], ["a", "b"])
+
+
+class InsufficientDataTest(unittest.TestCase):
+    def test_short_backtest_is_not_rejected(self):
+        s = system(backtest=dict(GOOD_BT, years=1.9))
+        v = evaluate(s, CRIT)
+        self.assertEqual(v.status, "stage2")
+        self.assertTrue(v.warnings)
 
 
 class CardsTest(unittest.TestCase):

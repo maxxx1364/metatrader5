@@ -1,4 +1,7 @@
-"""Read a MetaTrader 5 Strategy Tester report (HTML export) into metrics."""
+"""Read a MetaTrader 5 Strategy Tester report (HTML export) into metrics.
+
+Works with reports from an English or a Persian MT5 terminal.
+"""
 
 from __future__ import annotations
 
@@ -9,7 +12,29 @@ from pathlib import Path
 
 _CELL = re.compile(r"<td[^>]*>(.*?)</td>", re.IGNORECASE | re.DOTALL)
 _TAG = re.compile(r"<[^>]+>")
-_NUM = re.compile(r"-?\d[\d\s ]*(?:\.\d+)?")
+# thousands separators seen in MT5 reports: space, no-break space, comma
+_SEP = "\\s\u00a0,"
+_NUM = re.compile(rf"-?\d[\d{_SEP}]*(?:\.\d+)?")
+_PCT = re.compile(rf"(-?\d[\d{_SEP}]*(?:\.\d+)?)\s*%")
+# zero-width non-joiner and bidi control marks the Persian terminal inserts
+_BIDI = re.compile("[\u200c\u200e\u200f\u202a-\u202e\u2066-\u2069]")
+
+ALIASES = {
+    "symbol": ("symbol", "نماد"),
+    "period": ("period", "تناوب"),
+    "initial deposit": ("initial deposit", "سپردهی اولیه"),
+    "total net profit": ("total net profit", "کل سود خالص"),
+    "profit factor": ("profit factor", "ضریب سود"),
+    "recovery factor": ("recovery factor", "ضریب بازگشت سرمایه"),
+    "sharpe ratio": ("sharpe ratio", "sharpe نسبت"),
+    "expected payoff": ("expected payoff", "بازده مورد انتظار"),
+    "equity drawdown relative": ("equity drawdown relative", "درادون نسبی موجودی"),
+    "equity drawdown maximal": ("equity drawdown maximal", "ماکسیمم درادون موجودی"),
+    "balance drawdown relative": ("balance drawdown relative", "درادون نسبی بالانس"),
+    "total trades": ("total trades", "کل معاملهها"),
+    "profit trades (% of total)": ("profit trades (% of total)", "معاملات سودآور - درصد از کل"),
+    "history quality": ("history quality", "کیفیت تاریخچه"),
+}
 
 
 def _decode(raw: bytes) -> str:
@@ -23,9 +48,8 @@ def _decode(raw: bytes) -> str:
 def _cells(text: str) -> list[str]:
     out = []
     for m in _CELL.finditer(text):
-        value = html.unescape(_TAG.sub("", m.group(1)))
-        value = " ".join(value.split())
-        out.append(value)
+        value = _BIDI.sub("", html.unescape(_TAG.sub("", m.group(1))))
+        out.append(" ".join(value.split()))
     return out
 
 
@@ -43,32 +67,23 @@ def _labelled(cells: list[str]) -> dict[str, str]:
     return found
 
 
-def _numbers(value: str) -> list[float]:
-    nums = []
-    for m in _NUM.finditer(value):
-        token = m.group(0).replace(" ", "").replace(" ", "")
-        try:
-            nums.append(float(token))
-        except ValueError:
-            pass
-    return nums
+def _clean(token: str) -> float:
+    return float(re.sub(rf"[{_SEP}]", "", token))
 
 
 def _first(value: str | None) -> float | None:
     if not value:
         return None
-    nums = _numbers(value)
-    return nums[0] if nums else None
+    m = _NUM.search(value)
+    return _clean(m.group(0)) if m else None
 
 
 def _percent(value: str | None) -> float | None:
-    """'1 234.56 (12.34%)' or '12.34% (1 234.56)' -> 12.34"""
+    """'1 234.56 (12.34%)' or '12.34% (1,234.56)' -> 12.34"""
     if not value:
         return None
-    m = re.search(r"(-?\d[\d\s ]*(?:\.\d+)?)\s*%", value)
-    if not m:
-        return None
-    return float(m.group(1).replace(" ", "").replace(" ", ""))
+    m = _PCT.search(value)
+    return _clean(m.group(1)) if m else None
 
 
 def _years(period: str | None) -> float | None:
@@ -84,12 +99,16 @@ def _years(period: str | None) -> float | None:
 
 def parse_report(path: str | Path) -> dict:
     """Return the Arena metrics found in an MT5 tester HTML report."""
-    text = _decode(Path(path).read_bytes())
-    f = _labelled(_cells(text))
+    raw = _labelled(_cells(_decode(Path(path).read_bytes())))
+    f: dict[str, str] = {}
+    for key, names in ALIASES.items():
+        for name in names:
+            if name in raw:
+                f[key] = raw[name]
+                break
 
     deposit = _first(f.get("initial deposit"))
     net = _first(f.get("total net profit"))
-    profit_trades = f.get("profit trades (% of total)")
 
     dd = _percent(f.get("equity drawdown relative"))
     if dd is None:
@@ -110,7 +129,7 @@ def parse_report(path: str | Path) -> dict:
         "expected_payoff": _first(f.get("expected payoff")),
         "max_drawdown_pct": dd,
         "total_trades": _first(f.get("total trades")),
-        "win_rate_pct": _percent(profit_trades),
+        "win_rate_pct": _percent(f.get("profit trades (% of total)")),
         "history_quality": f.get("history quality"),
     }
     if metrics["total_trades"] is not None:
