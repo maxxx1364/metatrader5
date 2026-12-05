@@ -1,0 +1,13 @@
+{
+  "id": "solin-pilot-lean",
+  "name": "Solin Pilot Lean",
+  "source": "اکسپرت شخصی",
+  "stage1": {
+    "rules_defined": true,
+    "codable": true,
+    "no_repaint": true,
+    "reproducible": null,
+    "notes": "اکسپرت مکانیکی (Solin System نسخه‌ی 4.01). تکرارپذیری بعد از اجرای مستقل بک‌تست تأیید می‌شود."
+  },
+  "tests": {}
+}
