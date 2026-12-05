@@ -100,5 +100,16 @@ class CardsTest(unittest.TestCase):
             self.assertEqual(len(list(out.glob("*.png"))), 6)
 
 
+class PostsTest(unittest.TestCase):
+    def test_launch_content_renders(self):
+        from arena import posts
+
+        content = Path(__file__).resolve().parent.parent / "content" / "launch.json"
+        with tempfile.TemporaryDirectory() as tmp:
+            made = posts.render_content(content, load_config(), Path(tmp), video=False)
+            self.assertTrue(made)
+            self.assertEqual(len(list(Path(tmp).glob("*/caption.txt"))), 9)
+
+
 if __name__ == "__main__":
     unittest.main()

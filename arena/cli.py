@@ -148,6 +148,15 @@ def cmd_prop(a, base):
         print("کارت:", p)
 
 
+def cmd_posts(a, base):
+    from arena import posts
+
+    out = Path(a.out)
+    for p in posts.render_content(Path(a.content), load_config(), out, video=not a.no_video):
+        print("فایل:", p)
+    print("پیش‌نمایش گرید:", posts.grid_preview(Path(a.content), out, out / "grid-preview.png"))
+
+
 def cmd_all(a, base):
     a.id = None
     cmd_leaderboard(a, base)
@@ -198,6 +207,11 @@ def build_parser() -> argparse.ArgumentParser:
             c.add_argument("--date", help="تاریخ نمایش‌داده‌شده روی جدول")
         c.add_argument("--out", default=str(OUT))
         c.set_defaults(fn=fn)
+    ps = sub.add_parser("posts", help="ساخت پست‌ها و ریلزهای یک فایل محتوا")
+    ps.add_argument("content", nargs="?", default=str(ROOT / "content" / "launch.json"))
+    ps.add_argument("--out", default=str(OUT / "posts"))
+    ps.add_argument("--no-video", action="store_true", help="فقط تصویر، بدون ساخت ویدئو")
+    ps.set_defaults(fn=cmd_posts)
     return p
 
 
