@@ -1,0 +1,26 @@
+{
+  "id": "demo-martingale-pro",
+  "name": "Martingale Pro 100%",
+  "symbol": "XAUUSD",
+  "timeframe": "M5",
+  "source": "تبلیغ اینستاگرام",
+  "stage1": {
+    "rules_defined": true,
+    "codable": true,
+    "no_repaint": true,
+    "reproducible": true
+  },
+  "tests": {
+    "backtest": {
+      "profit_factor": 1.85,
+      "max_drawdown_pct": 63.0,
+      "recovery_factor": 1.1,
+      "total_trades": 930,
+      "win_rate_pct": 88.2,
+      "net_profit_pct": 40.1,
+      "years": 3.0,
+      "period": "H1 (2022.01.01 - 2024.12.31)"
+    }
+  },
+  "demo": true
+}
