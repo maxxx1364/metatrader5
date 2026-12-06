@@ -157,6 +157,27 @@ def cmd_posts(a, base):
     print("پیش‌نمایش گرید:", posts.grid_preview(Path(a.content), out, out / "grid-preview.png"))
 
 
+def cmd_telegram(a, base):
+    from arena import telegram as tg
+
+    try:
+        if a.action == "check":
+            info = tg.check()
+            print(f"ربات: @{info['bot']}  کانال: {info['channel']}")
+        elif a.action == "post":
+            for d in a.paths:
+                tg.publish_post_dir(Path(d))
+                print("منتشر شد:", d)
+        elif a.action == "photo":
+            tg.send_photos([Path(p) for p in a.paths], a.caption or "")
+            print("منتشر شد:", ", ".join(a.paths))
+        elif a.action == "text":
+            tg.send_text(" ".join(a.paths))
+            print("پیام منتشر شد")
+    except tg.TelegramError as e:
+        raise SystemExit(f"خطای تلگرام: {e}")
+
+
 def cmd_all(a, base):
     a.id = None
     cmd_leaderboard(a, base)
@@ -212,6 +233,13 @@ def build_parser() -> argparse.ArgumentParser:
     ps.add_argument("--out", default=str(OUT / "posts"))
     ps.add_argument("--no-video", action="store_true", help="فقط تصویر، بدون ساخت ویدئو")
     ps.set_defaults(fn=cmd_posts)
+
+    tg = sub.add_parser("telegram", help="انتشار در کانال تلگرام")
+    tg.add_argument("action", choices=["check", "post", "photo", "text"],
+                    help="check: تست اتصال؛ post: پوشه‌ی پست؛ photo: تصویر؛ text: پیام متنی")
+    tg.add_argument("paths", nargs="*", help="پوشه‌ی پست، فایل تصویر، یا متن پیام")
+    tg.add_argument("--caption")
+    tg.set_defaults(fn=cmd_telegram)
     return p
 
 

@@ -1,7 +1,10 @@
 import copy
+import json
 import tempfile
 import unittest
 from pathlib import Path
+
+from PIL import Image
 
 from arena import cards
 from arena.report import parse_report
@@ -109,6 +112,70 @@ class PostsTest(unittest.TestCase):
             made = posts.render_content(content, load_config(), Path(tmp), video=False)
             self.assertTrue(made)
             self.assertEqual(len(list(Path(tmp).glob("*/caption.txt"))), 9)
+
+
+class FakeSession:
+    def __init__(self):
+        self.calls = []
+
+    def post(self, url, data=None, files=None, timeout=None):
+        method = url.rsplit("/", 1)[-1]
+        self.calls.append((method, data, sorted((files or {}).keys())))
+
+        class R:
+            status_code = 200
+
+            @staticmethod
+            def json():
+                return {"ok": True, "result": [{}] if method == "sendMediaGroup" else {}}
+        return R()
+
+
+class TelegramTest(unittest.TestCase):
+    def setUp(self):
+        import os
+        self._env = dict(os.environ)
+        os.environ["TELEGRAM_BOT_TOKEN"] = "123:test"
+        os.environ["TELEGRAM_CHAT_ID"] = "@test_channel"
+
+    def tearDown(self):
+        import os
+        os.environ.clear()
+        os.environ.update(self._env)
+
+    def test_album_with_long_caption_overflows_to_text(self):
+        from arena import telegram as tg
+        with tempfile.TemporaryDirectory() as tmp:
+            imgs = []
+            for i in range(3):
+                p = Path(tmp) / f"slide-0{i}.png"
+                Image.new("RGB", (10, 10)).save(p)
+                imgs.append(p)
+            fake = FakeSession()
+            tg.send_photos(imgs, "خط\n" * 600, session=fake)
+        methods = [c[0] for c in fake.calls]
+        self.assertEqual(methods, ["sendMediaGroup", "sendMessage"])
+        media = json.loads(fake.calls[0][1]["media"])
+        self.assertLessEqual(len(media[0]["caption"]), tg.CAPTION_LIMIT)
+
+    def test_video_post_uses_jpeg_thumbnail(self):
+        from arena import telegram as tg
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            (d / "x.mp4").write_bytes(b"0")
+            Image.new("RGB", (1080, 1350)).save(d / "cover.png")
+            (d / "caption.txt").write_text("سلام", encoding="utf-8")
+            fake = FakeSession()
+            tg.publish_post_dir(d, session=fake)
+        self.assertEqual(fake.calls[0][0], "sendVideo")
+        self.assertEqual(fake.calls[0][2], ["thumbnail", "video"])
+
+    def test_missing_config_is_clear_error(self):
+        import os
+        from arena import telegram as tg
+        del os.environ["TELEGRAM_BOT_TOKEN"]
+        with self.assertRaises(tg.TelegramError):
+            tg.check(session=FakeSession())
 
 
 if __name__ == "__main__":

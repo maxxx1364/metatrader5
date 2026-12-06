@@ -110,6 +110,24 @@ python -m arena posts --no-video          # فقط تصاویر (سریع‌تر
 ساخت ویدئو به `ffmpeg` نیاز دارد. ویدئوها بی‌صدا هستند تا موزیک ترند داخل خود اینستاگرام اضافه شود.
 متن کپشن هر پست کنار فایل‌هایش در `caption.txt` ذخیره می‌شود و `grid-preview.png` نمای گرید پیج را نشان می‌دهد.
 
+## انتشار در تلگرام
+
+کانال تلگرام آرنا به‌صورت خودکار از طریق Bot API مدیریت می‌شود. دو متغیر محیطی لازم است:
+
+| متغیر | مقدار |
+|---|---|
+| `TELEGRAM_BOT_TOKEN` | توکنی که `@BotFather` می‌دهد. ربات باید ادمین کانال باشد. |
+| `TELEGRAM_CHAT_ID` | آیدی کانال، مثلاً `@system_arena` |
+
+```bash
+python -m arena telegram check                          # تست اتصال، بدون انتشار
+python -m arena telegram post output/posts/03-guard     # انتشار یک پست یا ریلز با کپشنش
+python -m arena telegram photo output/live/leaderboard-1.png --caption "جدول این هفته"
+python -m arena telegram text "پیام متنی"
+```
+
+کپشن‌های بلندتر از سقف تلگرام (۱۰۲۴ کاراکتر) خودکار به یک پیام متنی جداگانه منتقل می‌شوند.
+
 ## قالب اکسپرت
 
 `mql5/Experts/ArenaTemplate.mq5` قالب استاندارد برای کدنویسی هر سیستم است.
