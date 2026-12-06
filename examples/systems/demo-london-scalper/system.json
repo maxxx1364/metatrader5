@@ -1,0 +1,33 @@
+{
+  "id": "demo-london-scalper",
+  "name": "London Scalper",
+  "symbol": "GBPUSD",
+  "timeframe": "M15",
+  "source": "اکسپرت شخصی",
+  "stage1": {
+    "rules_defined": true,
+    "codable": true,
+    "no_repaint": true,
+    "reproducible": true
+  },
+  "tests": {
+    "backtest": {
+      "profit_factor": 1.37,
+      "max_drawdown_pct": 14.1,
+      "recovery_factor": 2.2,
+      "total_trades": 512,
+      "win_rate_pct": 61.0,
+      "net_profit_pct": 22.8,
+      "years": 3.0,
+      "period": "H1 (2022.01.01 - 2024.12.31)"
+    },
+    "out_of_sample": {
+      "profit_factor": 1.29
+    },
+    "forward": {
+      "profit_factor": 1.2,
+      "weeks": 2
+    }
+  },
+  "demo": true
+}

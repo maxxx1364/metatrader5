@@ -1,0 +1,18 @@
+{
+  "page_handle": "@system_arena.fa",
+  "page_name": "آرنای سیستم‌ها",
+  "prop_firm_name": "Divabon",
+  "discount_code": "solin2969",
+  "discount_percent": 90,
+  "prop_fail_rate_percent": 90,
+  "criteria": {
+    "min_trades": 100,
+    "min_years": 2,
+    "min_profit_factor": 1.3,
+    "max_drawdown_pct": 20,
+    "oos_min_profit_factor": 1.1,
+    "forward_min_weeks": 4,
+    "forward_min_profit_factor": 1.0,
+    "forward_max_drawdown_pct": 20
+  }
+}
