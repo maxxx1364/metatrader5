@@ -1,0 +1,33 @@
+{
+  "id": "solin-pilot-lean",
+  "name": "Solin Pilot Lean",
+  "symbol": "XAUUSD",
+  "timeframe": "M30",
+  "source": "اکسپرت شخصی",
+  "stage1": {
+    "rules_defined": true,
+    "codable": true,
+    "no_repaint": true,
+    "reproducible": true,
+    "notes": "اکسپرت مکانیکی و کامپایل‌شده (Solin System نسخه‌ی 4.01)؛ خروجی آن در تستر قطعی است."
+  },
+  "tests": {
+    "backtest": {
+      "symbol": "XAUUSD.i",
+      "period": "M30 (2025.01.01 - 2026.11.26)",
+      "years": 1.9,
+      "initial_deposit": 3000.0,
+      "net_profit": 6713.81,
+      "net_profit_pct": 223.79,
+      "profit_factor": 2.21,
+      "recovery_factor": 8.77,
+      "sharpe_ratio": 5.19,
+      "expected_payoff": 24.96,
+      "max_drawdown_pct": 15.27,
+      "total_trades": 269,
+      "win_rate_pct": 34.57,
+      "history_quality": "47% تیکتهای واقعی",
+      "report_file": "ReportTester-503819111111.html"
+    }
+  }
+}

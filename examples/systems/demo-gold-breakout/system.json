@@ -1,0 +1,34 @@
+{
+  "id": "demo-gold-breakout",
+  "name": "Gold Breakout",
+  "symbol": "XAUUSD",
+  "timeframe": "H1",
+  "source": "اکسپرت شخصی",
+  "stage1": {
+    "rules_defined": true,
+    "codable": true,
+    "no_repaint": true,
+    "reproducible": true
+  },
+  "tests": {
+    "backtest": {
+      "profit_factor": 1.62,
+      "max_drawdown_pct": 9.4,
+      "recovery_factor": 3.9,
+      "total_trades": 241,
+      "win_rate_pct": 47.3,
+      "net_profit_pct": 58.2,
+      "years": 3.0,
+      "period": "H1 (2022.01.01 - 2024.12.31)"
+    },
+    "out_of_sample": {
+      "profit_factor": 1.48
+    },
+    "forward": {
+      "profit_factor": 1.35,
+      "max_drawdown_pct": 5.1,
+      "weeks": 6
+    }
+  },
+  "demo": true
+}

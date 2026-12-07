@@ -1,0 +1,16 @@
+{
+  "id": "demo-magic-arrow",
+  "name": "Magic Arrow Signal",
+  "symbol": "BTCUSD",
+  "timeframe": "M30",
+  "source": "تبلیغ اینستاگرام",
+  "stage1": {
+    "rules_defined": true,
+    "codable": true,
+    "no_repaint": false,
+    "reproducible": false,
+    "notes": "فلش‌ها بعد از بسته شدن کندل جابه‌جا می‌شوند"
+  },
+  "tests": {},
+  "demo": true
+}

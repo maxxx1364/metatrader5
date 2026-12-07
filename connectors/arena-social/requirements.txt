@@ -1,0 +1,5 @@
+instagrapi==3.2.26
+mcp==2.3.0
+moviepy==1.0.3
+pillow>=10
+requests>=2.31

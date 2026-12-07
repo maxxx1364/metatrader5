@@ -1,0 +1,15 @@
+{
+  "id": "demo-new-submission",
+  "name": "Smart Money Setup",
+  "symbol": "XAUUSD",
+  "timeframe": "H1",
+  "source": "ارسالی کاربر",
+  "stage1": {
+    "rules_defined": true,
+    "codable": null,
+    "no_repaint": null,
+    "reproducible": null
+  },
+  "tests": {},
+  "demo": true
+}

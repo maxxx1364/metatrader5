@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+output/
+*.ex5
+*.ex4
+tools/mt5/arena-reports/
