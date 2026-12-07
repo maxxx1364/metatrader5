@@ -43,8 +43,15 @@ python -m pip install -r connectors\arena-social\requirements.txt
 ```
 python connectors\arena-social\login.py
 ```
-یوزرنیم و پسورد را بپرسد وارد کنید. اگر اینستاگرام کد امنیتی یا کد دومرحله‌ای فرستاد، همان‌جا واردش کنید.
-در پایان پیام `Logged in as @system_arena.fa` را می‌بینید.
+دو روش ورود دارد:
+
+1. **یوزرنیم و پسورد.** یوزرنیم با زیرخط است: `system_arena.fa`. اگر اینستاگرام کد امنیتی یا کد دومرحله‌ای فرستاد، همان‌جا واردش کنید.
+2. **sessionid مرورگر.** اگر روش ۱ خطای `429`، `ClientNeedsUpgradeError` یا `PleaseWaitFewMinutes` داد، از این روش استفاده کنید.
+   در مرورگر وارد instagram.com شوید، F12 را بزنید و این مسیر را بروید: Application ← Cookies ← `https://www.instagram.com`. مقدار `sessionid` را کپی کنید.
+   این مقدار مثل رمز عبور است و نباید به کسی داده شود.
+
+در پایان پیام `✅ وارد شدید: @system_arena.fa` را می‌بینید.
+بعد از خطای `429` حداقل یک ساعت صبر کنید. تلاش پشت سر هم، محدودیت را طولانی‌تر می‌کند.
 
 ### ۴. پست‌های آماده
 فایل `arena-launch-posts.zip` را در پوشه‌ی `output\posts` پروژه باز کنید، به‌طوری که پوشه‌هایی مثل
