@@ -39,3 +39,29 @@ class PublishLogTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LoginLockTest(unittest.TestCase):
+    def test_one_attempt_then_wait(self):
+        import os
+        import sys
+        import tempfile
+        from pathlib import Path
+
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "connectors" / "arena-social"))
+        with tempfile.TemporaryDirectory() as tmp:
+            old = os.environ.get("ARENA_SOCIAL_HOME")
+            os.environ["ARENA_SOCIAL_HOME"] = tmp
+            try:
+                import login
+                self.assertEqual(login.locked_for(1000), 0)
+                login.record_failure(1000)
+                self.assertEqual(login.locked_for(1000 + 600), 3000)
+                self.assertEqual(login.locked_for(1000 + 3600), 0)
+                login.clear_failure()
+                self.assertEqual(login.locked_for(1000), 0)
+            finally:
+                if old is None:
+                    os.environ.pop("ARENA_SOCIAL_HOME")
+                else:
+                    os.environ["ARENA_SOCIAL_HOME"] = old

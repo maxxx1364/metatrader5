@@ -32,7 +32,9 @@ mcp = MCPServer(
         "Publishes rendered Arena posts (folders under the content directory, made by "
         "`python -m arena posts`) to Instagram and Telegram. Use list_posts to see what is "
         "ready, then publish by post id. Instagram posting is rate limited on purpose; "
-        "never try to work around a wait."
+        "never try to work around a wait. If any Instagram call fails, do not retry it "
+        "or try a different tool for the same action: report the error to the user and stop, "
+        "because repeated attempts are what makes Instagram flag the account as a bot."
     ),
 )
 

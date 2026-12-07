@@ -16,17 +16,47 @@ Only Instagram's session is saved, to ARENA_SOCIAL_HOME
 from __future__ import annotations
 
 import getpass
+import json
 import re
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from common import make_client, session_path  # noqa: E402
+from common import home, make_client, session_path  # noqa: E402
 
 from instagrapi import exceptions as ex  # noqa: E402
 
 USERNAME = re.compile(r"^[a-z0-9._]{1,30}$")
+LOCK_MINUTES = 60  # after a failed attempt, no new attempt for this long
+
+
+def _lock_path() -> Path:
+    return home() / "login_lock.json"
+
+
+def locked_for(now: float | None = None) -> int:
+    """Seconds left before another login attempt is allowed (0 = allowed)."""
+    now = time.time() if now is None else now
+    try:
+        last = json.loads(_lock_path().read_text(encoding="utf-8"))["failed_at"]
+    except (OSError, ValueError, KeyError):
+        return 0
+    return max(0, int(last + LOCK_MINUTES * 60 - now))
+
+
+def record_failure(now: float | None = None) -> None:
+    now = time.time() if now is None else now
+    _lock_path().parent.mkdir(parents=True, exist_ok=True)
+    _lock_path().write_text(json.dumps({"failed_at": int(now)}), encoding="utf-8")
+
+
+def clear_failure() -> None:
+    try:
+        _lock_path().unlink()
+    except OSError:
+        pass
 
 HELP_BLOCKED = """
 اینستاگرام ورود با پسورد از این برنامه را فعلاً قبول نکرد.
@@ -75,6 +105,20 @@ def login_sessionid(cl) -> None:
 
 
 def main() -> int:
+    wait = locked_for()
+    if wait:
+        print(f"⏳ تلاش قبلی ناموفق بود. برای این‌که اینستاگرام ما را ربات تشخیص ندهد، "
+              f"تا {wait // 60 + 1} دقیقه‌ی دیگر دوباره امتحان نکنید.")
+        return 1
+    rc = _attempt()
+    if rc:
+        record_failure()
+    else:
+        clear_failure()
+    return rc
+
+
+def _attempt() -> int:
     path = session_path()
     print("روش ورود:\n  1) یوزرنیم و پسورد\n  2) sessionid مرورگر (اگر روش ۱ خطا داد)")
     choice = input("انتخاب (1 یا 2): ").strip()
@@ -106,6 +150,9 @@ def main() -> int:
         return 1
     except ex.LoginRequired:
         print("\n❌ این sessionid معتبر نیست یا منقضی شده. دوباره از مرورگر کپی کنید.")
+        return 1
+    except Exception as e:  # any other refusal still counts as one attempt
+        print(f"\n❌ ورود انجام نشد ({type(e).__name__}).")
         return 1
 
     path.parent.mkdir(parents=True, exist_ok=True)
